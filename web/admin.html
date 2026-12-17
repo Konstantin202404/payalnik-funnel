@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Админка · Паяльник v2</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/admin.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <span class="brand">ПАЯЛЬНИК</span>
+    <span class="tagline">Панель мастера · v2</span>
+    <nav class="nav">
+      <a href="/">Заявка</a>
+      <a href="/booking">Запись на занятие</a>
+      <a href="/admin">Админка</a>
+    </nav>
+  </header>
+
+  <main class="card">
+    <section id="login-view">
+      <h1>Вход мастера</h1>
+      <p class="intro">Учебная админка. Пароль по умолчанию — <code>training-admin</code> (задаётся переменной ADMIN_PASSWORD).</p>
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="password">Пароль</label>
+          <input id="password" type="password" autocomplete="current-password" autofocus required
+                 aria-describedby="login-error">
+          <p id="login-error" class="error" role="alert"></p>
+        </div>
+        <button type="submit" class="primary">Войти</button>
+      </form>
+    </section>
+
+    <section id="panel-view" hidden>
+      <div class="toolbar panel-head">
+        <h1 class="panel-title">Панель мастера</h1>
+        <button type="button" id="logout" class="ghost">Выйти</button>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button type="button" id="tab-leads" role="tab" aria-selected="true">Заявки с лендинга</button>
+        <button type="button" id="tab-bookings" role="tab" aria-selected="false">Записи на занятия</button>
+      </div>
+
+      <section id="leads-view">
+        <div class="card-inner">
+          <table>
+            <thead><tr><th>#</th><th>Услуга</th><th>Цена</th><th>Имя</th><th>Контакт</th><th>Когда</th></tr></thead>
+            <tbody id="leads-rows"></tbody>
+          </table>
+          <p id="leads-empty" class="muted" hidden>Пока нет заявок.</p>
+        </div>
+      </section>
+
+      <section id="bookings-view" hidden>
+        <div class="toolbar">
+          <label for="slot-select">Занятие</label>
+          <select id="slot-select"></select>
+          <button type="button" id="refresh" class="ghost">Обновить</button>
+        </div>
+        <p id="slot-info" class="current-price"></p>
+        <div class="card-inner">
+          <table>
+            <thead><tr><th>#</th><th>Имя</th><th>Контакт</th><th>Когда записан</th><th></th></tr></thead>
+            <tbody id="bookings-rows"></tbody>
+          </table>
+          <p id="bookings-empty" class="muted" hidden>На это занятие пока никто не записан.</p>
+        </div>
+      </section>
+    </section>
+
+    <section id="msg" class="result" aria-live="polite" hidden></section>
+  </main>
+
+  <footer class="site-footer">Учебный сервис «Паяльник» v2 · только вымышленные данные</footer>
+</body>
+</html>

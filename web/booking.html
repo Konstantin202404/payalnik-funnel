@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Запись на пробное занятие · Паяльник</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/booking.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <span class="brand">ПАЯЛЬНИК</span>
+    <span class="tagline">Пробные занятия · v2</span>
+    <nav class="nav">
+      <a href="/">Заявка</a>
+      <a href="/booking">Запись на занятие</a>
+      <a href="/admin">Админка</a>
+    </nav>
+  </header>
+
+  <main class="card">
+    <h1>Запись на пробное занятие</h1>
+    <p class="intro">Выберите занятие, оставьте имя и контакт. Мест ограниченное количество. Данные вымышленные.</p>
+
+    <form id="book-form" novalidate>
+      <fieldset>
+        <legend>Занятие</legend>
+        <div id="slot-list" class="option-list"></div>
+        <p id="slot-error" class="error" role="alert"></p>
+      </fieldset>
+
+      <div class="field">
+        <label for="name">Имя</label>
+        <input id="name" name="name" type="text" autocomplete="name" autofocus required
+               placeholder="Например, Алексей" aria-describedby="name-hint name-error">
+        <p id="name-hint" class="hint">От 2 до 60 символов, вымышленное имя.</p>
+        <p id="name-error" class="error" role="alert"></p>
+      </div>
+
+      <div class="field">
+        <label for="contact">Контакт</label>
+        <input id="contact" name="contact" type="text" autocomplete="email" required
+               placeholder="client@example.com или телефон" aria-describedby="contact-hint contact-error">
+        <p id="contact-hint" class="hint">E-mail или телефон. Только вымышленные данные.</p>
+        <p id="contact-error" class="error" role="alert"></p>
+      </div>
+
+      <button type="submit" id="submit" class="primary">Записаться</button>
+    </form>
+
+    <section id="result" class="result" aria-live="polite" hidden></section>
+  </main>
+
+  <footer class="site-footer">Учебный сервис «Паяльник» v2 · только вымышленные данные</footer>
+</body>
+</html>

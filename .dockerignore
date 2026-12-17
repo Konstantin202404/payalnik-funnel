@@ -1,0 +1,12 @@
+.git
+.gitignore
+runtime/
+__pycache__/
+*.pyc
+.env
+.env.*
+*.log
+Dockerfile
+compose.yaml
+.dockerignore
+tests/

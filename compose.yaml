@@ -1,0 +1,15 @@
+services:
+  funnel:
+    build: .
+    image: payalnik-funnel:latest
+    container_name: payalnik-funnel
+    ports:
+      - "8795:8795"
+    environment:
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-training-admin}
+    volumes:
+      - funnel_runtime:/app/runtime
+    restart: unless-stopped
+
+volumes:
+  funnel_runtime:
