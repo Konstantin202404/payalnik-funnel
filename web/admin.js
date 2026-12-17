@@ -70,39 +70,56 @@ async function loadSlots() {
   const { data } = await api("/api/slots");
   slots = data.slots || [];
   const sel = $("#slot-select"); const prev = sel.value; sel.replaceChildren();
+  const allOpt = document.createElement("option");
+  allOpt.value = "all"; allOpt.textContent = "Все занятия";
+  sel.append(allOpt);
   for (const s of slots) {
     const o = document.createElement("option"); o.value = String(s.id);
     o.textContent = s.title + " · " + s.datetime; sel.append(o);
   }
-  if (prev && slots.some((s) => String(s.id) === prev)) sel.value = prev;
+  if (prev && (prev === "all" || slots.some((s) => String(s.id) === prev))) sel.value = prev;
+  else sel.value = "all";
   await loadBookings();
+}
+
+function bookingRow(id, slotTitle, name, contact, createdAt) {
+  const tr = document.createElement("tr");
+  [id, slotTitle, name, contact, createdAt.replace("T", " ").replace("+00:00", " UTC")].forEach((v) => {
+    const td = document.createElement("td"); td.textContent = v; tr.append(td);
+  });
+  const td = document.createElement("td");
+  const btn = document.createElement("button");
+  btn.type = "button"; btn.className = "ghost"; btn.textContent = "Отменить";
+  btn.addEventListener("click", async () => {
+    const r = await api("/api/bookings/" + id + "/cancel", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    if (r.status === 200) { showMsg("ok", "Запись отменена."); await loadSlots(); }
+    else { showMsg("err", (r.data && r.data.error) || "Не удалось отменить."); }
+  });
+  td.append(btn); tr.append(td);
+  return tr;
 }
 
 async function loadBookings() {
   const id = $("#slot-select").value;
   if (!id) return;
-  const slot = slots.find((s) => String(s.id) === id);
-  $("#slot-info").textContent = slot ? "Мест: занято " + slot.taken + " из " + slot.capacity + " · свободно " + slot.left : "";
-  const { status, data } = await api("/api/slots/" + id + "/bookings");
-  if (status === 401) { showLogin(); return; }
   const rows = $("#bookings-rows"); rows.replaceChildren();
-  for (const b of (data.bookings || [])) {
-    const tr = document.createElement("tr");
-    [b.id, b.name, b.contact, b.created_at.replace("T", " ").replace("+00:00", " UTC")].forEach((v) => {
-      const td = document.createElement("td"); td.textContent = v; tr.append(td);
-    });
-    const td = document.createElement("td");
-    const btn = document.createElement("button");
-    btn.type = "button"; btn.className = "ghost"; btn.textContent = "Отменить";
-    btn.addEventListener("click", async () => {
-      const r = await api("/api/bookings/" + b.id + "/cancel", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
-      if (r.status === 200) { showMsg("ok", "Запись отменена."); await loadSlots(); }
-      else { showMsg("err", (r.data && r.data.error) || "Не удалось отменить."); }
-    });
-    td.append(btn); tr.append(td);
-    rows.append(tr);
+  let bookings = [];
+  if (id === "all") {
+    const { status, data } = await api("/api/bookings");
+    if (status === 401) { showLogin(); return; }
+    bookings = data.bookings || [];
+    const slotsCount = slots.length;
+    $("#slot-info").textContent = "Все записи по всем занятиям: " + bookings.length + " (занятий: " + slotsCount + ")";
+    for (const b of bookings) rows.append(bookingRow(b.id, b.slot_title, b.name, b.contact, b.created_at));
+  } else {
+    const slot = slots.find((s) => String(s.id) === id);
+    $("#slot-info").textContent = slot ? "Мест: занято " + slot.taken + " из " + slot.capacity + " · свободно " + slot.left : "";
+    const { status, data } = await api("/api/slots/" + id + "/bookings");
+    if (status === 401) { showLogin(); return; }
+    bookings = data.bookings || [];
+    for (const b of bookings) rows.append(bookingRow(b.id, slot ? slot.title : "", b.name, b.contact, b.created_at));
   }
-  $("#bookings-empty").hidden = (data.bookings || []).length > 0;
+  $("#bookings-empty").hidden = bookings.length > 0;
 }
 
 $("#slot-select").addEventListener("change", loadBookings);

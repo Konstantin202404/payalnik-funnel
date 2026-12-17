@@ -115,6 +115,16 @@ class ServiceTests(unittest.TestCase):
         with self.assertRaises(service.ValidationError):
             service.create_lead(self.con, "diagnostics", "Я", "client@example.com")
 
+    def test_list_all_bookings_across_slots(self):
+        slots = service.list_slots(self.con)
+        service.book(self.con, slots[0]["id"], "Алексей", "12345")
+        service.book(self.con, slots[1]["id"], "Мария", "client@example.com")
+        allb = service.list_all_bookings(self.con)
+        self.assertEqual(len(allb), 2)
+        titles = {b["slot_title"] for b in allb}
+        self.assertEqual(titles, {slots[0]["title"], slots[1]["title"]})
+        self.assertTrue(all(set(["id", "slot_id", "slot_title", "name", "contact", "created_at"]).issubset(b) for b in allb))
+
 
 if __name__ == "__main__":
     unittest.main()

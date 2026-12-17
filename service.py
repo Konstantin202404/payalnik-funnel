@@ -141,6 +141,20 @@ def list_slot_bookings(con, slot_id):
     return [dict(r) for r in rows]
 
 
+def list_all_bookings(con):
+    """Все записи по всем занятиям (для админки), с названием и временем занятия."""
+    rows = con.execute(
+        """
+        SELECT b.id, b.slot_id, s.title AS slot_title, s.datetime AS slot_datetime,
+               b.name, b.contact, b.created_at
+        FROM bookings b
+        JOIN slots s ON s.id = b.slot_id
+        ORDER BY s.id, b.id
+        """
+    ).fetchall()
+    return [dict(r) for r in rows]
+
+
 def book(con, slot_id, name, contact):
     name = normalize_name(name)
     contact = normalize_contact(contact)

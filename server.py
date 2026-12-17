@@ -115,6 +115,12 @@ def make_server(host="127.0.0.1", port=8795, data_dir=None):
                     return
                 self.send(200, {"leads": self.with_db(service.list_leads)})
                 return
+            if path == "/api/bookings":
+                if not self.is_admin():
+                    self.send(401, {"error": "Нужен вход администратора."})
+                    return
+                self.send(200, {"bookings": self.with_db(service.list_all_bookings)})
+                return
             if path.startswith("/api/slots/") and path.endswith("/bookings"):
                 if not self.is_admin():
                     self.send(401, {"error": "Нужен вход администратора."})
